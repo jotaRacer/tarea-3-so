@@ -103,7 +103,7 @@ Hay un módulo por funcionalidad. El `.h` expone las funciones y estructuras del
 
 ## Demostración
 
-Con semilla fija, cada ejecución se repite exactamente igual en cualquier máquina. El tiempo indicado es el simulado; con `-x 5` dura cinco veces menos.
+Con semilla fija, cada ejecución se repite exactamente igual en la misma plataforma y biblioteca estándar (los resultados de la tabla corresponden a Ubuntu Linux con `g++` / `libstdc++`). El tiempo indicado es el simulado; con `-x 5` dura cinco veces menos.
 
 ```bash
 printf '1\n4\n1\n4\n40\n' | ./simulador -s 42 -x 5    # contigua
@@ -116,23 +116,23 @@ Resultados esperados (disco de 1 MB, bloques de 4 KB, archivos de 4 a 40 KB):
 
 | Mecanismo | Fin | Motivo | Creados / eliminados | Uso del disco | Frag. externa final | Accesos promedio | Overhead |
 |---|---|---|---|---|---|---|---|
-| Contigua | t=132 s | Fragmentación externa: 13 bloques libres, pero el mayor hueco es de 5 y se necesitan 7 | 66 / 21 | 94,92 % | 61,54 % | 1,00 | 0 B |
-| Enlazada | t=138 s | Sin espacio: queda 1 bloque libre y se necesitan 9 | 69 / 22 | 99,61 % | 0 % | 2,00 (3,71 sobre todos los bloques) | 1020 B |
-| Indexada | t=118 s | Sin espacio: quedan 2 bloques libres y se necesitan 7 | 59 / 18 | 99,22 % | 0 % | 2,00 | 164 KB (41 índices) |
+| Contigua | t=124 s | Fragmentación externa: 16 bloques libres, pero el mayor hueco es de 8 y se necesitan 9 | 62 / 19 | 93,75 % | 50,00 % | 1,00 | 0 B |
+| Enlazada | t=128 s | Sin espacio: quedan 4 bloques libres y se necesitan 9 | 64 / 20 | 98,44 % | 0 % | 3,05 (4,00 sobre todos los bloques) | 1008 B |
+| Indexada | t=114 s | Sin espacio: queda 1 bloque libre y se necesitan 8 | 57 / 17 | 99,61 % | 0 % | 2,00 | 160 KB (40 índices) |
 
-En el caso de índices encadenados (bloques de 1 KB, es decir, 256 punteros por índice), el acceso de t=50 al bloque lógico 554 del archivo F3 cae en el tercer índice. Se leen los índices 1365, 1366 y 1367 y luego el bloque de datos 1923: **4 accesos**. Como el disco tiene más de 1024 bloques, el mapa no se dibuja y solo se muestra el resumen.
+En el caso de índices encadenados (bloques de 1 KB, es decir, 256 punteros por índice), el acceso de t=50 al bloque lógico 259 del archivo F1 cae en el segundo índice. Se leen los índices 0 y 1 y luego el bloque de datos 261: **3 accesos**. La simulación termina en t=72 s por falta de espacio (78 bloques índice, promedio de 2,33 accesos simulados y 2,75 sobre todos los bloques). Como el disco tiene más de 1024 bloques, el mapa no se dibuja y solo se muestra el resumen.
 
 ### Ejemplo de salida (indexada)
 
 ```
-[t=  30s] ELIMINAR F12 [L] -> libera 7 bloques: 52, 53, 54, 55, 56, 57, 58
-[t=  30s] ACCESO   F9 [I] (4865 B) posición lógica 474 B
-           bloque lógico 0, desplazamiento 474 B -> bloque físico 43
-           accesos a disco: 2 | recorrido: 42 -> 43
-[t=  30s] CREAR    F16 [P] 29754 B (29.06 KB) -> 8 bloques de datos + 1 índice
-           índice: 52 | datos: 53,54,55,56,57,58,80,81
-               0 |*AAAAA*BB*CCCC*DDD*EEEEEE*FFFFFFF*GGGGG*HH*II*JJ*KKK*PPPPPP*MMMM|
-              64 |MM*NNNNNNNNN*OOOPP..............................................|
+[t=  30s] ELIMINAR F6 [F] -> libera 10 bloques: 40, 41, 42, 43, 44, 45, 46, 47, 48, 49
+[t=  30s] ACCESO   F10 [J] (20531 B) posición lógica 2933 B
+           bloque lógico 0, desplazamiento 2933 B -> bloque físico 71
+           accesos a disco: 2 | recorrido: 70 -> 71
+[t=  30s] CREAR    F16 [P] 30199 B (29.49 KB) -> 8 bloques de datos + 1 índice
+           índice: 40 | datos: 41,42,43,44,45,46,47,48
+               0 |*AAAAA*BBBBBBBBB*CCCCCCCCCC*DDD*EEEEEEEE*PPPPPPPP.*GGGGGGG*HHHHH|
+              64 |HH*III*JJJJJJ*KKK*LL*MM*NNNNNN*OOOOOOOOO........................|
 ```
 
 ## Comparación de los mecanismos
